@@ -117,18 +117,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Cek username kosong
             if (user === "") {
                 alert("Username tidak boleh kosong!");
-                event.preventDefault(); // stop submit (stop kirim data dari form ke server)
+                event.preventDefault();
                 return;
             }
 
             // Cek password kosong
             if (pass === "") {
                 alert("Password tidak boleh kosong!");
-                event.preventDefault(); // stop submit (stop kirim data dari form ke server)
+                event.preventDefault();
                 return;
             }
-
-            // Jika lolos semua validasi, form akan submit (kirim data dari form ke server)
         });
     </script>
 

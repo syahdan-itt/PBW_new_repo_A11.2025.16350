@@ -15,6 +15,7 @@ if (!isset($_SESSION['username'])) {
 </head>
 <body>
     <h1>Selamat datang, <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?></h1>
+    <p><a href="article.php">Kelola Article</a></p>
     <a href="logout.php">Logout</a>
 </body>
 </html>

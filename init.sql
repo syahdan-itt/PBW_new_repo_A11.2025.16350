@@ -12,6 +12,20 @@ CREATE TABLE IF NOT EXISTS `users` (
     `role` VARCHAR(50) NOT NULL DEFAULT 'user'
 );
 
+CREATE TABLE IF NOT EXISTS `article` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `judul` VARCHAR(255) NOT NULL,
+    `isi` MEDIUMTEXT NOT NULL,
+    `gambar` VARCHAR(255) NOT NULL DEFAULT '',
+    `tanggal` DATETIME NOT NULL,
+    `username` VARCHAR(255) NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_article_username` (`username`),
+    CONSTRAINT `fk_article_username`
+        FOREIGN KEY (`username`) REFERENCES `users` (`username`)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
 DELIMITER //
 
 CREATE TRIGGER `before_insert_users` BEFORE INSERT ON `users`

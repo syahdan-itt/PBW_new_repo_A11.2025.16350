@@ -41,7 +41,7 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./www:/var/www/html                        # bind mount yang sama
+      - ./www:/var/www/html
       - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
     depends_on:
       - phpfpm

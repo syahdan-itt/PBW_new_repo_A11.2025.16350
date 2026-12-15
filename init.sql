@@ -8,7 +8,8 @@ USE `webdailyjournal`;
 CREATE TABLE IF NOT EXISTS `users` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `username` VARCHAR(255) NOT NULL UNIQUE,
-    `password` VARCHAR(255) NOT NULL
+    `password` VARCHAR(255) NOT NULL,
+    `role` VARCHAR(50) NOT NULL DEFAULT 'user'
 );
 
 DELIMITER //
@@ -29,4 +30,4 @@ END//
 
 DELIMITER ;
 
-INSERT INTO users (username, password) VALUES ('syahdan', '12345678');
+INSERT INTO users (username, password, role) VALUES ('syahdan', '12345678', 'admin');

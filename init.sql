@@ -1,0 +1,32 @@
+CREATE USER IF NOT EXISTS 'pbw'@'%' IDENTIFIED BY '12345678';
+GRANT ALL PRIVILEGES ON webdailyjournal.* TO 'pbw'@'%';
+FLUSH PRIVILEGES;
+
+CREATE DATABASE IF NOT EXISTS `webdailyjournal`;
+USE `webdailyjournal`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(255) NOT NULL UNIQUE,
+    `password` VARCHAR(255) NOT NULL
+);
+
+DELIMITER //
+
+CREATE TRIGGER `before_insert_users` BEFORE INSERT ON `users`
+FOR EACH ROW
+BEGIN
+    SET NEW.password = SHA2(NEW.password, 256);
+END//
+
+CREATE TRIGGER `before_update_users` BEFORE UPDATE ON `users`
+FOR EACH ROW
+BEGIN
+    IF OLD.password <> NEW.password THEN
+        SET NEW.password = SHA2(NEW.password, 256);
+    END IF;
+END//
+
+DELIMITER ;
+
+INSERT INTO users (username, password) VALUES ('syahdan', '12345678');

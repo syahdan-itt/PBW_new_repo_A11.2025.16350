@@ -1,0 +1,56 @@
+services:
+
+  phpfpm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php_fpm
+    restart: unless-stopped
+    volumes:
+      - ./www:/var/www/html   # bind mount → hot reload
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - webnet
+
+  mysql:
+    image: mysql:8.4
+    container_name: php_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: webdailyjournal
+      MYSQL_USER: pbw
+      MYSQL_PASSWORD: "12345678"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - webnet
+
+  apache:
+    image: httpd:2.4-alpine
+    container_name: php_apache
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./www:/var/www/html                        # bind mount yang sama
+      - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+    depends_on:
+      - phpfpm
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    driver: bridge
+
+volumes:
+  mysql_data:

@@ -1,8 +1,6 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['username'])) {
-    header('Location: login.php');
+if (!defined('ADMIN_ARTICLE_INCLUDED')) {
+    http_response_code(404);
     exit;
 }
 
@@ -13,7 +11,7 @@ $username = $_SESSION['username'];
 function article_redirect_with_message(string $type, string $message): void
 {
     $_SESSION['article_message'] = ['type' => $type, 'text' => $message];
-    header('Location: article.php');
+    header('Location: admin.php?page=article#article');
     exit;
 }
 
@@ -183,26 +181,14 @@ $articles = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
 $statement->close();
 $connection->close();
 ?>
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kelola Article - Daily Journal</title>
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-        crossorigin="anonymous">
-</head>
-<body>
-<main class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h2">Kelola Article</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <a class="btn btn-outline-secondary" href="admin.php">Kembali</a>
-            <a class="btn btn-outline-danger" href="logout.php">Logout</a>
+            <p class="text-danger text-uppercase fw-semibold mb-1">Daily Journal</p>
+            <h1 class="h2 mb-0">article</h1>
         </div>
+        <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#modalTambah">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah Article
+        </button>
     </div>
 
     <?php if (is_array($message)): ?>
@@ -211,32 +197,29 @@ $connection->close();
         </div>
     <?php endif; ?>
 
-    <button class="btn btn-primary mb-3" type="button" data-bs-toggle="modal" data-bs-target="#modalTambah">
-        Tambah Article
-    </button>
-
-    <div class="table-responsive">
-        <table class="table table-striped table-bordered align-middle">
-            <thead>
+    <div class="table-responsive border rounded-3 bg-white shadow-sm">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark">
             <tr>
+                <th scope="col">No</th>
                 <th scope="col">Judul</th>
                 <th scope="col">Isi</th>
                 <th scope="col">Gambar</th>
-                <th scope="col">Tanggal</th>
                 <th scope="col">Aksi</th>
             </tr>
             </thead>
             <tbody>
             <?php if (!$articles): ?>
-                <tr><td colspan="5" class="text-center">Belum ada article.</td></tr>
+                <tr><td colspan="5" class="text-center py-4 text-secondary">Belum ada article.</td></tr>
             <?php endif; ?>
-            <?php foreach ($articles as $article): ?>
+            <?php foreach ($articles as $index => $article): ?>
                 <?php
                 $articleId = (int) $article['id'];
                 $modalEditId = 'modalEdit' . $articleId;
                 $modalHapusId = 'modalHapus' . $articleId;
                 ?>
                 <tr>
+                    <td><?= $index + 1 ?></td>
                     <td><?= article_escape($article['judul']) ?></td>
                     <td><?= nl2br(article_escape($article['isi'])) ?></td>
                     <td>
@@ -244,23 +227,29 @@ $connection->close();
                             <img
                                 src="img/<?= article_escape($article['gambar']) ?>"
                                 alt="Gambar <?= article_escape($article['judul']) ?>"
-                                style="max-width: 120px; max-height: 90px">
+                                class="rounded"
+                                style="width: 120px; height: 80px; object-fit: cover">
                         <?php else: ?>
                             -
                         <?php endif; ?>
                     </td>
-                    <td><?= article_escape($article['tanggal']) ?></td>
                     <td class="text-nowrap">
                         <button
-                            class="btn btn-sm btn-success"
+                            class="btn btn-sm btn-success rounded-pill"
                             type="button"
                             data-bs-toggle="modal"
-                            data-bs-target="#<?= article_escape($modalEditId) ?>">Edit</button>
+                            data-bs-target="#<?= article_escape($modalEditId) ?>"
+                            aria-label="Edit <?= article_escape($article['judul']) ?>">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </button>
                         <button
-                            class="btn btn-sm btn-danger"
+                            class="btn btn-sm btn-danger rounded-pill"
                             type="button"
                             data-bs-toggle="modal"
-                            data-bs-target="#<?= article_escape($modalHapusId) ?>">Hapus</button>
+                            data-bs-target="#<?= article_escape($modalHapusId) ?>"
+                            aria-label="Hapus <?= article_escape($article['judul']) ?>">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
+                        </button>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -349,8 +338,6 @@ $connection->close();
             </div>
         </div>
     <?php endforeach; ?>
-</main>
-
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -383,9 +370,3 @@ $connection->close();
         </div>
     </div>
 </div>
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-    crossorigin="anonymous"></script>
-</body>
-</html>

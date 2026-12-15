@@ -1,11 +1,6 @@
-# PHP 8.5 FPM Alpine (official image)
+# PHP 8.5 FPM Alpine
 FROM php:8.5-fpm-alpine
 
-# --- Extension yang sudah built-in di PHP 8.5 (tidak perlu install) ---
-# ctype, curl, dom, fileinfo, mbstring, tokenizer, xml, opcache,
-# json, hash, pdo, pdo_sqlite, mysqlnd, openssl, sodium, zip
-
-# --- Build dependencies (dihapus setelah install) ---
 RUN apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         linux-headers \
@@ -14,7 +9,6 @@ RUN apk add --no-cache --virtual .build-deps \
         freetype-dev \
         libzip-dev \
         libpq-dev \
-    # --- Runtime dependencies ---
     && apk add --no-cache \
         libpng \
         libjpeg-turbo \
@@ -24,7 +18,6 @@ RUN apk add --no-cache --virtual .build-deps \
         unzip \
         git \
         bash \
-    # --- Extension yang perlu di-install (belum built-in) ---
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         mysqli \
@@ -33,14 +26,11 @@ RUN apk add --no-cache --virtual .build-deps \
         bcmath \
         gd \
         zip \
-    # --- Bersihkan build deps ---
     && apk del .build-deps \
     && rm -rf /tmp/* /var/cache/apk/*
 
-# --- Composer ---
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# --- Konfigurasi PHP kustom ---
 COPY php/php.ini /usr/local/etc/php/conf.d/custom.ini
 
 WORKDIR /var/www/html

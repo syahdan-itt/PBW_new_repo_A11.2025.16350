@@ -2,7 +2,7 @@
 session_start();
 
 if (isset($_SESSION['username'])) {
-    header("Location: admin.php");
+    header("Location: admin.php?page=article#article");
     exit;
 }
 
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($row) {
         session_regenerate_id(true);
         $_SESSION['username'] = $row['username'];
-        header("Location: admin.php");
+        header("Location: admin.php?page=article#article");
         exit;
     }
 
